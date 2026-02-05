@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Task Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --danger: #7209b7;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --border-radius: 10px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+        
+        .logo span {
+            background: linear-gradient(to right, #fff, #e2e8f0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: white;
+            color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background: #f0f4ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        /* Main Content Styles */
+        main {
+            margin-top: 30px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 25px;
+        }
+        
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        .stat-card.success {
+            border-top: 4px solid var(--success);
+        }
+        
+        .stat-card.warning {
+            border-top: 4px solid var(--warning);
+        }
+        
+        .stat-card.danger {
+            border-top: 4px solid var(--danger);
+        }
+        
+        .stat-card.primary {
+            border-top: 4px solid var(--primary);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.2;
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+        }
+        
+        /* Charts Section */
+        .chart-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 25px;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .chart-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chart-actions select {
+            padding: 8px 15px;
+            border-radius: 50px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .chart-wrapper {
+            height: 300px;
+            position: relative;
+        }
+        
+        /* Task Management */
+        .task-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 25px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .task-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .task-form {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+            outline: none;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .priority-select {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            background: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .priority-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+            outline: none;
+        }
+        
+        .priority-low {
+            background-color: #e6f7ee;
+            color: #107c41;
+            border-color: #a7e3c2;
+        }
+        
+        .priority-medium {
+            background-color: #fff4e6;
+            color: #b86d00;
+            border-color: #ffc97b;
+        }
+        
+        .priority-high {
+            background-color: #fff0f0;
+            color: #c50f1f;
+            border-color: #f2a7a7;
+        }
+        
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-todo {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .status-progress {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .status-done {
+            background: #e6f7ee;
+            color: #107c41;
+        }
+        
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .task-item {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+            position: relative;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 15px;
+        }
+        
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .task-item.priority-low {
+            border-left-color: #107c41;
+        }
+        
+        .task-item.priority-medium {
+            border-left-color: #b86d00;
+        }
+        
+        .task-item.priority-high {
+            border-left-color: #c50f1f;
+        }
+        
+        .task-item.status-done {
+            opacity: 0.8;
+            border-left-color: #107c41;
+        }
+        
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+        
+        .task-content {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .task-description {
+            color: var(--gray);
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+        
+        .task-deadline {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .task-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-end;
+        }
+        
+        .task-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            color: var(--gray);
+        }
+        
+        .task-btn:hover {
+            background: #e9ecef;
+            color: var(--primary);
+        }
+        
+        .task-btn.edit:hover {
+            color: #ffc107;
+        }
+        
+        .task-btn.delete:hover {
+            color: #dc3545;
+        }
+        
+        .add-task-btn {
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(67, 97, 238, 0.3);
+        }
+        
+        .add-task-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(67, 97, 238, 0.4);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .user-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            text-align: center;
+        }
+        
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .user-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .user-email {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .quick-stats {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .quick-stats h3 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+        }
+        
+        .stat-value {
+            font-weight: 600;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .auth-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .task-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .task-item {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+            
+            .task-actions {
+                flex-direction: row;
+                justify-content: flex-end;
+                width: 100%;
+                margin-top: 10px;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: modalOpen 0.4s ease-out;
+        }
+        
+        @keyframes modalOpen {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+            transition: var(--transition);
+        }
+        
+        .close-modal:hover {
+            color: var(--danger);
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .modal-footer {
+            padding: 15px 25px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .modal-btn {
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .modal-btn.cancel {
+            background: #e9ecef;
+            border: none;
+        }
+        
+        .modal-btn.delete {
+            background: var(--danger);
+            color: white;
+            border: none;
+        }
+        
+        /* Login/Signup Forms */
+        .auth-container {
+            max-width: 450px;
+            margin: 50px auto;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+        
+        .auth-header {
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+        
+        .auth-header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .auth-header p {
+            opacity: 0.9;
+        }
+        
+        .auth-body {
+            padding: 30px;
+        }
+        
+        .auth-form .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .auth-form .form-control {
+            padding: 14px;
+        }
+        
+        .auth-options {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .auth-options a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .auth-options a:hover {
+            text-decoration: underline;
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 25px 0;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .divider::before {
+            margin-right: 15px;
+        }
+        
+        .divider::after {
+            margin-left: 15px;
+        }
+        
+        .social-login {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid #ddd;
+        }
+        
+        .social-btn.google {
+            color: #DB4437;
+        }
+        
+        .social-btn.facebook {
+            color: #4267B2;
+        }
+        
+        .social-btn.github {
+            color: #333;
+        }
+        
+        .social-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--box-shadow);
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            padding: 20px;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(67, 97, 238, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Login to TaskFlow</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form class="auth-form" id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" class="form-control" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    <div class="auth-options">
+                        <label><input type="checkbox"> Remember me</label>
+                        <a href="#">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; margin-top: 15px;">
+                        <span class="loading" style="display: none;"></span>
+                        Sign In
+                    </button>
+                </form>
+                <div class="divider">or continue with</div>
+                <div class="social-login">
+                    <button class="social-btn google"><i class="fab fa-google"></i></button>
+                    <button class="social-btn facebook"><i class="fab fa-facebook-f"></i></button>
+                    <button class="social-btn github"><i class="fab fa-github"></i></button>
+                </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    Don't have an account? <a href="#" id="showSignup">Sign up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Signup Modal -->
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create Account</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form class="auth-form" id="signupForm">
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input type="text" id="signupName" class="form-control" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email Address</label>
+                        <input type="email" id="signupEmail" class="form-control" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" class="form-control" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; margin-top: 15px;">
+                        <span class="loading" style="display: none;"></span>
+                        Create Account
+                    </button>
+                </form>
+                <div class="divider">or sign up with</div>
+                <div class="social-login">
+                    <button class="social-btn google"><i class="fab fa-google"></i></button>
+                    <button class="social-btn facebook"><i class="fab fa-facebook-f"></i></button>
+                    <button class="social-btn github"><i class="fab fa-github"></i></button>
+                </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    Already have an account? <a href="#" id="showLogin">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Confirm Deletion</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this task? This action cannot be undone.</p>
+                <input type="hidden" id="deleteTaskId">
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel close-modal">Cancel</button>
+                <button class="modal-btn delete" id="confirmDelete">Delete Task</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-tasks"></i>
+                <span>Task<span style="color: #4cc9f0;">Flow</span></span>
+            </div>
+            <div class="auth-buttons">
+                <button class="btn btn-outline" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <button class="btn btn-primary" id="signupBtn">
+                    <i class="fas fa-user-plus"></i> Sign Up
+                </button>
+                <div style="display: none;" id="userMenu">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="user-avatar">JD</div>
+                            <span id="userName">John Doe</span>
+                        </div>
+                        <button class="btn btn-outline" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content - Dashboard (hidden when not logged in) -->
+    <main class="container" id="dashboard" style="display: none;">
+        <div class="stats-container">
+            <div class="stat-card success">
+                <div class="stat-label">Completed Tasks</div>
+                <div class="stat-value">24</div>
+                <div style="color: var(--success); font-size: 0.9rem;">+12% from last month</div>
+                <i class="fas fa-check-circle stat-icon"></i>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-label">Pending Tasks</div>
+                <div class="stat-value">8</div>
+                <div style="color: var(--warning); font-size: 0.9rem;">3 due today</div>
+                <i class="fas fa-clock stat-icon"></i>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-label">Overdue Tasks</div>
+                <div class="stat-value">2</div>
+                <div style="color: var(--danger); font-size: 0.9rem;">Need attention</div>
+                <i class="fas fa-exclamation-triangle stat-icon"></i>
+            </div>
+            <div class="stat-card primary">
+                <div class="stat-label">Total Tasks</div>
+                <div class="stat-value">34</div>
+                <div style="color: var(--primary); font-size: 0.9rem;">+5 this week</div>
+                <i class="fas fa-tasks stat-icon"></i>
+            </div>
+        </div>
+        
+        <div class="dashboard-grid">
+            <div>
+                <!-- Charts Section -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <div class="chart-title">Task Status Distribution</div>
+                        <div class="chart-actions">
+                            <select id="chartPeriod">
+                                <option value="week">This Week</option>
+                                <option value="month" selected>This Month</option>
+                                <option value="year">This Year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Task Management Section -->
+                <div class="task-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Your Tasks</h2>
+                        <div>
+                            <select id="filterStatus" class="form-control" style="width: auto; display: inline-block; padding: 8px 15px;">
+                                <option value="all">All Statuses</option>
+                                <option value="todo">To Do</option>
+                                <option value="progress">In Progress</option>
+                                <option value="done">Done</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <form id="taskForm">
+                        <div class="task-form">
+                            <div class="form-group">
+                                <label for="taskTitle">Task Title</label>
+                                <input type="text" id="taskTitle" class="form-control" placeholder="Enter task title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="taskDeadline">Deadline</label>
+                                <input type="datetime-local" id="taskDeadline" class="form-control" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="taskDescription">Description</label>
+                                <textarea id="taskDescription" class="form-control" rows="3" placeholder="Enter task description"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="taskPriority">Priority</label>
+                                <select id="taskPriority" class="priority-select priority-medium">
+                                    <option value="low" class="priority-low">Low Priority</option>
+                                    <option value="medium" class="priority-medium" selected>Medium Priority</option>
+                                    <option value="high" class="priority-high">High Priority</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="taskStatus">Status</label>
+                                <select id="taskStatus" class="form-control">
+                                    <option value="todo">To Do</option>
+                                    <option value="progress">In Progress</option>
+                                    <option value="done">Done</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="add-task-btn">
+                            <i class="fas fa-plus"></i> Add New Task
+                        </button>
+                    </form>
+                    
+                    <div class="task-list" id="taskList">
+                        <!-- Tasks will be dynamically inserted here -->
+                        <div class="task-item priority-high fade-in">
+                            <input type="checkbox" class="task-checkbox">
+                            <div class="task-content">
+                                <div class="task-title">Complete Project Proposal</div>
+                                <div class="task-description">Finalize the project proposal document with all requirements and timeline</div>
+                                <div class="task-meta">
+                                    <span class="task-deadline"><i class="far fa-clock"></i> Today, 5:00 PM</span>
+                                    <span class="status-badge status-todo">To Do</span>
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="task-btn edit" title="Edit task"><i class="fas fa-edit"></i></button>
+                                <button class="task-btn delete" title="Delete task"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="task-item priority-medium fade-in">
+                            <input type="checkbox" class="task-checkbox">
+                            <div class="task-content">
+                                <div class="task-title">Team Meeting</div>
+                                <div class="task-description">Weekly sync with the development team to discuss progress and blockers</div>
+                                <div class="task-meta">
+                                    <span class="task-deadline"><i class="far fa-clock"></i> Tomorrow, 10:00 AM</span>
+                                    <span class="status-badge status-progress">In Progress</span>
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="task-btn edit" title="Edit task"><i class="fas fa-edit"></i></button>
+                                <button class="task-btn delete" title="Delete task"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="task-item priority-low status-done fade-in">
+                            <input type="checkbox" class="task-checkbox" checked>
+                            <div class="task-content">
+                                <div class="task-title">Update Documentation</div>
+                                <div class="task-description">Update API documentation with new endpoints and examples</div>
+                                <div class="task-meta">
+                                    <span class="task-deadline"><i class="far fa-clock"></i> Yesterday</span>
+                                    <span class="status-badge status-done">Done</span>
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="task-btn edit" title="Edit task"><i class="fas fa-edit"></i></button>
+                                <button class="task-btn delete" title="Delete task"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="user-card">
+                    <div class="user-avatar">JD</div>
+                    <div class="user-name" id="sidebarUserName">John Doe</div>
+                    <div class="user-email">john.doe@example.com</div>
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                        <div style="display: flex; justify-content: space-around;">
+                            <div style="text-align: center;">
+                                <div style="font-weight: 700; font-size: 1.3rem;">34</div>
+                                <div style="color: var(--gray); font-size: 0.85rem;">Total Tasks</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-weight: 700; font-size: 1.3rem;">24</div>
+                                <div style="color: var(--gray); font-size: 0.85rem;">Completed</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quick-stats">
+                    <h3>Task Statistics</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Tasks by Priority</span>
+                        <span class="stat-value">High: 5, Med: 18, Low: 11</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Avg. Completion Time</span>
+                        <span class="stat-value">2.3 days</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Productivity Score</span>
+                        <span class="stat-value">87%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Streak</span>
+                        <span class="stat-value">5 days</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Login/Signup Form (shown when not logged in) -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-header">
+            <h1><i class="fas fa-tasks"></i> TaskFlow</h1>
+            <p>Organize your work and life, finally.</p>
+        </div>
+        <div class="auth-body">
+            <form class="auth-form" id="mainLoginForm">
+                <div class="form-group">
+                    <label for="mainEmail">Email Address</label>
+                    <input type="email" id="mainEmail" class="form-control" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="mainPassword">Password</label>
+                    <input type="password" id="mainPassword" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="auth-options">
+                    <label><input type="checkbox"> Remember me</label>
+                    <a href="#">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; margin-top: 15px;">
+                    <span class="loading" style="display: none;"></span>
+                    Sign In to Your Account
+                </button>
+            </form>
+            <div class="divider">or continue with</div>
+            <div class="social-login">
+                <button class="social-btn google"><i class="fab fa-google"></i></button>
+                <button class="social-btn facebook"><i class="fab fa-facebook-f"></i></button>
+                <button class="social-btn github"><i class="fab fa-github"></i></button>
+            </div>
+            <div style="text-align: center; margin-top: 25px;">
+                Don't have an account? <a href="#" id="showMainSignup">Create one</a>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 TaskFlow. All rights reserved. | A Full Stack Task Manager Application</p>
+        </div>
+    </footer>
+    
+    <script>
+        // DOM Elements
+        const loginModal = document.getElementById('loginModal');
+        const signupModal = document.getElementById('signupModal');
+        const deleteModal = document.getElementById('deleteModal');
+        const loginBtn = document.getElementById('loginBtn');
+        const signupBtn = document.getElementById('signupBtn');
+        const showSignup = document.getElementById('showSignup');
+        const showLogin = document.getElementById('showLogin');
+        const showMainSignup = document.getElementById('showMainSignup');
+        const closeButtons = document.querySelectorAll('.close-modal');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const userMenu = document.getElementById('userMenu');
+        const dashboard = document.getElementById('dashboard');
+        const authContainer = document.getElementById('authContainer');
+        const taskForm = document.getElementById('taskForm');
+        const taskList = document.getElementById('taskList');
+        const deleteTaskBtns = document.querySelectorAll('.task-btn.delete');
+        const confirmDelete = document.getElementById('confirmDelete');
+        const deleteTaskId = document.getElementById('deleteTaskId');
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const mainLoginForm = document.getElementById('mainLoginForm');
+        const taskCheckboxes = document.querySelectorAll('.task-checkbox');
+        const filterStatus = document.getElementById('filterStatus');
+        
+        // Chart initialization
+        const ctx = document.getElementById('statusChart').getContext('2d');
+        const statusChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['To Do', 'In Progress', 'Done'],
+                datasets: [{
+                    data: [8, 6, 24],
+                    backgroundColor: [
+                        '#e9ecef',
+                        '#3f37c9',
+                        '#4cc9f0'
+                    ],
+                    borderWidth: 0,
+                    borderRadius: 10,
+                    spacing: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = Math.round((context.parsed * 100) / total);
+                                return `${context.label}: ${context.parsed} (${percentage}%)`;
+                            }
+                        }
+                    }
+                },
+                cutout: '65%'
+            }
+        });
+        
+        // Event Listeners
+        loginBtn.addEventListener('click', () => {
+            loginModal.style.display = 'flex';
+            signupModal.style.display = 'none';
+        });
+        
+        signupBtn.addEventListener('click', () => {
+            signupModal.style.display = 'flex';
+            loginModal.style.display = 'none';
+        });
+        
+        showSignup.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginModal.style.display = 'none';
+            signupModal.style.display = 'flex';
+        });
+        
+        showLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            signupModal.style.display = 'none';
+            loginModal.style.display = 'flex';
+        });
+        
+        showMainSignup.addEventListener('click', (e) => {
+            e.preventDefault();
+            authContainer.style.display = 'none';
+            signupModal.style.display = 'flex';
+        });
+        
+        closeButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                loginModal.style.display = 'none';
+                signupModal.style.display = 'none';
+                deleteModal.style.display = 'none';
+            });
+        });
+        
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === loginModal) loginModal.style.display = 'none';
+            if (e.target === signupModal) signupModal.style.display = 'none';
+            if (e.target === deleteModal) deleteModal.style.display = 'none';
+        });
+        
+        // Logout functionality
+        logoutBtn.addEventListener('click', () => {
+            userMenu.style.display = 'none';
+            dashboard.style.display = 'none';
+            authContainer.style.display = 'block';
+            document.getElementById('mainEmail').value = '';
+            document.getElementById('mainPassword').value = '';
+        });
+        
+        // Task form submission
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Get form values
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDescription').value;
+            const deadline = document.getElementById('taskDeadline').value;
+            const priority = document.getElementById('taskPriority').value;
+            const status = document.getElementById('taskStatus').value;
+            
+            // Create new task element
+            const taskItem = document.createElement('div');
+            taskItem.className = `task-item priority-${priority} fade-in`;
+            if (status === 'done') taskItem.classList.add('status-done');
+            
+            // Format deadline
+            const deadlineDate = new Date(deadline);
+            const formattedDeadline = deadlineDate.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            // Priority display text
+            let priorityText = '';
+            if (priority === 'low') priorityText = 'Low Priority';
+            else if (priority === 'medium') priorityText = 'Medium Priority';
+            else priorityText = 'High Priority';
+            
+            // Status badge
+            let statusBadge = '';
+            if (status === 'todo') statusBadge = '<span class="status-badge status-todo">To Do</span>';
+            else if (status === 'progress') statusBadge = '<span class="status-badge status-progress">In Progress</span>';
+            else statusBadge = '<span class="status-badge status-done">Done</span>';
+            
+            taskItem.innerHTML = `
+                <input type="checkbox" class="task-checkbox" ${status === 'done' ? 'checked' : ''}>
+                <div class="task-content">
+                    <div class="task-title">${title}</div>
+                    <div class="task-description">${description || 'No description'}</div>
+                    <div class="task-meta">
+                        <span class="task-deadline"><i class="far fa-clock"></i> ${formattedDeadline}</span>
+                        ${statusBadge}
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <button class="task-btn edit" title="Edit task"><i class="fas fa-edit"></i></button>
+                    <button class="task-btn delete" title="Delete task"><i class="fas fa-trash"></i></button>
+                </div>
+            `;
+            
+            // Add to task list
+            taskList.prepend(taskItem);
+            
+            // Reset form
+            taskForm.reset();
+            document.getElementById('taskPriority').value = 'medium';
+            document.getElementById('taskStatus').value = 'todo';
+            
+            // Add event listeners to new buttons
+            const newDeleteBtn = taskItem.querySelector('.task-btn.delete');
+            newDeleteBtn.addEventListener('click', () => {
+                deleteTaskId.value = taskItem.dataset.id || Date.now();
+                deleteModal.style.display = 'flex';
+                // Set up delete confirmation for this task
+                confirmDelete.onclick = () => {
+                    taskItem.remove();
+                    deleteModal.style.display = 'none';
+                    // Update stats
+                    updateStats();
+                };
+            });
+            
+            const newCheckbox = taskItem.querySelector('.task-checkbox');
+            newCheckbox.addEventListener('change', () => {
+                if (newCheckbox.checked) {
+                    taskItem.classList.add('status-done');
+                    taskItem.querySelector('.status-badge').className = 'status-badge status-done';
+                    taskItem.querySelector('.status-badge').textContent = 'Done';
+                } else {
+                    taskItem.classList.remove('status-done');
+                    taskItem.querySelector('.status-badge').className = 'status-badge status-todo';
+                    taskItem.querySelector('.status-badge').textContent = 'To Do';
+                }
+                updateStats();
+            });
+            
+            // Update stats
+            updateStats();
+            
+            // Show success message
+            showNotification('Task added successfully!', 'success');
+        });
+        
+        // Delete task functionality
+        deleteTaskBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const taskItem = btn.closest('.task-item');
+                deleteTaskId.value = taskItem.dataset.id || Date.now();
+                deleteModal.style.display = 'flex';
+                
+                confirmDelete.onclick = () => {
+                    taskItem.remove();
+                    deleteModal.style.display = 'none';
+                    updateStats();
+                    showNotification('Task deleted successfully!', 'success');
+                };
+            });
+        });
+        
+        confirmDelete.addEventListener('click', () => {
+            if (deleteTaskId.value) {
+                document.querySelector(`.task-item[data-id="${deleteTaskId.value}"]`)?.remove();
+                deleteModal.style.display = 'none';
+                updateStats();
+                showNotification('Task deleted successfully!', 'success');
+            }
+        });
+        
+        // Task checkbox functionality
+        taskCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                const taskItem = checkbox.closest('.task-item');
+                if (checkbox.checked) {
+                    taskItem.classList.add('status-done');
+                    taskItem.querySelector('.status-badge').className = 'status-badge status-done';
+                    taskItem.querySelector('.status-badge').textContent = 'Done';
+                } else {
+                    taskItem.classList.remove('status-done');
+                    taskItem.querySelector('.status-badge').className = 'status-badge status-todo';
+                    taskItem.querySelector('.status-badge').textContent = 'To Do';
+                }
+                updateStats();
+            });
+        });
+        
+        // Status filter functionality
+        filterStatus.addEventListener('change', () => {
+            const status = filterStatus.value;
+            document.querySelectorAll('.task-item').forEach(task => {
+                if (status === 'all') {
+                    task.style.display = 'grid';
+                } else if (status === 'done') {
+                    task.style.display = task.classList.contains('status-done') ? 'grid' : 'none';
+                } else {
+                    const badge = task.querySelector('.status-badge');
+                    if (badge) {
+                        const badgeText = badge.textContent.toLowerCase();
+                        if (badgeText.includes(status)) {
+                            task.style.display = 'grid';
+                        } else {
+                            task.style.display = 'none';
+                        }
+                    }
+                }
+            });
+        });
+        
+        // Form submissions
+        [loginForm, signupForm, mainLoginForm].forEach(form => {
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const loading = submitBtn.querySelector('.loading');
+                
+                // Show loading state
+                loading.style.display = 'inline-block';
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = loading.outerHTML + 'Processing...';
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // Hide loading state
+                    loading.style.display = 'none';
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = form.id === 'signupForm' ? 
+                        '<i class="fas fa-user-plus"></i> Create Account' : 
+                        '<i class="fas fa-sign-in-alt"></i> Sign In';
+                    
+                    if (form.id === 'signupForm' || form.id === 'loginForm' || form.id === 'mainLoginForm') {
+                        // Close modal and show dashboard
+                        loginModal.style.display = 'none';
+                        signupModal.style.display = 'none';
+                        authContainer.style.display = 'none';
+                        
+                        // Show user menu and dashboard
+                        userMenu.style.display = 'flex';
+                        dashboard.style.display = 'block';
+                        
+                        // Set user name
+                        const userName = form.id === 'signupForm' ? 
+                            document.getElementById('signupName').value : 
+                            (form.id === 'loginForm' ? 
+                                document.getElementById('loginEmail').value.split('@')[0] : 
+                                document.getElementById('mainEmail').value.split('@')[0]);
+                        
+                        document.getElementById('userName').textContent = userName;
+                        document.getElementById('sidebarUserName').textContent = userName;
+                        
+                        // Show success notification
+                        showNotification(`Welcome back, ${userName}!`, 'success');
+                    }
+                }, 1500);
+            });
+        });
+        
+        // Helper Functions
+        function updateStats() {
+            // This would normally fetch updated stats from the server
+            // For demo purposes, we'll just update the chart with random data
+            const todoCount = document.querySelectorAll('.task-item:not(.status-done) .status-badge.status-todo').length;
+            const progressCount = document.querySelectorAll('.task-item:not(.status-done) .status-badge.status-progress').length;
+            const doneCount = document.querySelectorAll('.task-item.status-done').length;
+            
+            // Update chart
+            statusChart.data.datasets[0].data = [todoCount, progressCount, doneCount];
+            statusChart.update();
+            
+            // Update stats cards (simulated)
+            document.querySelector('.stat-card.primary .stat-value').textContent = todoCount + progressCount + doneCount;
+            document.querySelector('.stat-card.success .stat-value').textContent = doneCount;
+            document.querySelector('.stat-card.warning .stat-value').textContent = todoCount;
+            document.querySelector('.stat-card.danger .stat-value').textContent = Math.max(0, todoCount - 5); // Simulated overdue
+        }
+        
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.innerHTML = `
+                <div style="
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'success' ? '#d4edda' : '#f8d7da'};
+                    color: ${type === 'success' ? '#155724' : '#721c24'};
+                    padding: 15px 25px;
+                    border-radius: 50px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    z-index: 3000;
+                    animation: fadeInOut 3s forwards;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                ">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after animation
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // Initialize with login form visible
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set default deadline to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(17, 0, 0, 0);
+            document.getElementById('taskDeadline').valueAsNumber = tomorrow.getTime();
+            
+            // Set current date for chart period
+            document.getElementById('chartPeriod').value = 'month';
+            
+            // Simulate login for demo
+            setTimeout(() => {
+                authContainer.style.display = 'none';
+                userMenu.style.display = 'flex';
+                dashboard.style.display = 'block';
+                document.getElementById('userName').textContent = 'John Doe';
+                document.getElementById('sidebarUserName').textContent = 'John Doe';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
